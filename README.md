@@ -38,3 +38,15 @@ The run summary showed 13 tests for GET post 1, 4 for GET user 3 posts, 4 for GE
 Import both JSON files, choose the JSONPlaceholder environment and run the **Recorded run reconstruction** folder in Collection Runner with one iteration. It contains seven requests and 22 named tests. The **Request chaining practice** folder is separate. The collection is reconstructed from the practice discussion and historical run screenshot, not the original export; this reconstructed version has not been executed against the live API. The demonstration request payload is representative.
 
 JSONPlaceholder simulates POST, PUT, PATCH and DELETE responses but does not persist these mutations. Do not use a later GET to assert persistent deletion or creation. Response-time checks use a 2000 ms training threshold, not an official SLA.
+
+## Three-step chaining practice — December 27, 2026
+
+Observed Collection Runner sequence with user 7:
+
+1. GET /users/7 — 200, 442 ms; save user_id.
+2. GET /posts?userId=7 — 200, 151 ms; save first post_id (61).
+3. GET /posts/61 — 200, 149 ms.
+
+Recorded result: 3 requests, 2 passed assertions, 0 failed, 0 errors; 247 ms average, 1.348 s duration. The final request had no saved tests at the time of the screenshot. An earlier run failed with an empty request URL; after correcting/saving the requests, the chain completed. The tester enabled autosave.
+
+To reproduce the expanded example, import collection.json and environment.json, select the environment and run **User to posts to post (three-step chain)** in order. Change target_user_id from 7 to 3 to exercise dynamic chaining without editing tests. This reconstructed folder includes 11 assertions (2 + 5 + 4), including extra coverage that was not present in the recorded run. It has not been executed against the live API. The earlier seven-request run and two-step example are preserved.
