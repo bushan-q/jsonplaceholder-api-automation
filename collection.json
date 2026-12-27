@@ -306,6 +306,100 @@
           ]
         }
       ]
+    },
+    {
+      "name": "User to posts to post (three-step chain)",
+      "description": "Reconstructed 2026-12-27 exercise, with additional assertions and stale-variable protection; not the original export.",
+      "item": [
+        {
+          "name": "Get User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/users/{{target_user_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"user_id\");",
+                  "pm.environment.unset(\"post_id\");",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id === Number(pm.environment.get(\"target_user_id\"))) {",
+                  "        pm.environment.set(\"user_id\", data.id);",
+                  "    }",
+                  "}",
+                  "pm.test(\"User ID saved\", function () {",
+                  "    pm.expect(Number(pm.environment.get(\"user_id\"))).to.eql(Number(pm.environment.get(\"target_user_id\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User Posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/posts?userId={{user_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"post_id\");",
+                  "const data = pm.response.json();",
+                  "const userId = Number(pm.environment.get(\"user_id\"));",
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response time below 2000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Response contains 10 posts\", function () { pm.expect(data).to.have.lengthOf(10); });",
+                  "pm.test(\"All posts belong to the correct user\", function () {",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.not.empty;",
+                  "    data.forEach(function (post) { pm.expect(post.userId).to.eql(userId); });",
+                  "});",
+                  "if (pm.response.code === 200 && Array.isArray(data) && data.length === 10 &&",
+                  "    data.every(post => post.userId === userId) && typeof data[0].id === \"number\") {",
+                  "    pm.environment.set(\"post_id\", data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Post by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/posts/{{post_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response time below 2000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "pm.test(\"Post ID matches environment\", function () { pm.expect(data.id).to.eql(Number(pm.environment.get(\"post_id\"))); });",
+                  "pm.test(\"User ID matches environment\", function () { pm.expect(data.userId).to.eql(Number(pm.environment.get(\"user_id\"))); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
