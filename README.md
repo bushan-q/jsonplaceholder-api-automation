@@ -50,3 +50,13 @@ Observed Collection Runner sequence with user 7:
 Recorded result: 3 requests, 2 passed assertions, 0 failed, 0 errors; 247 ms average, 1.348 s duration. The final request had no saved tests at the time of the screenshot. An earlier run failed with an empty request URL; after correcting/saving the requests, the chain completed. The tester enabled autosave.
 
 To reproduce the expanded example, import collection.json and environment.json, select the environment and run **User to posts to post (three-step chain)** in order. Change target_user_id from 7 to 3 to exercise dynamic chaining without editing tests. This reconstructed folder includes 11 assertions (2 + 5 + 4), including extra coverage that was not present in the recorded run. It has not been executed against the live API. The earlier seven-request run and two-step example are preserved.
+
+## Advanced API testing — December 29, 2026
+
+The tester's Collection Runner recorded **27/27 passing checks** across six read-only requests, zero failed or skipped tests and zero execution errors (211 ms average response time; 2.261 s duration). Coverage includes cross-endpoint consistency, negative filtering, dynamic request chaining, unique IDs, `every()`, `map()`, `Set`, and JSON Schema validation.
+
+- [Actual exported advanced collection](advanced-collection-2026-12-29.json)
+- [Advanced environment template](advanced-environment.json)
+- [Execution report and limitations](advanced-run-2026-12-29.md)
+
+Import the new collection and environment, select **JSONPlaceholder 2.0**, and run the six requests in order for one iteration. Original request URLs and scripts were preserved; account-specific export metadata was removed. Static review confirmed 27 test blocks and valid JavaScript syntax. The published export has not been independently rerun against the live API. Earlier collections and results remain unchanged.
