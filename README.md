@@ -60,3 +60,14 @@ The tester's Collection Runner recorded **27/27 passing checks** across six read
 - [Execution report and limitations](advanced-run-2026-12-29.md)
 
 Import the new collection and environment, select **JSONPlaceholder 2.0**, and run the six requests in order for one iteration. Original request URLs and scripts were preserved; account-specific export metadata was removed. Static review confirmed 27 test blocks and valid JavaScript syntax. The published export has not been independently rerun against the live API. Earlier collections and results remain unchanged.
+
+## Dynamic data and data-driven testing — December 30, 2026
+
+Recorded **9/9 PASS** across three CSV iterations of the Data Driven POST request, zero errors, 413 ms average response time. The new collection contains eight populated requests and 35 named test blocks, including the earlier 27 GET assertions. This is not a confirmed full-collection run.
+
+- [Postman export (sanitized)](advanced-collection-2026-12-30.json)
+- [Environment template](dynamic-environment-template.json)
+- [CSV test data](post_test_data.csv)
+- [Run report, reproduction and limitations](advanced-run-2026-12-30.md)
+
+Run the CSV request separately with three iterations. The empty unsaved GET placeholder was excluded; populated request scripts are unchanged. See the report for the exact scope of the export.

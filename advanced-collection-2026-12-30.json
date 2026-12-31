@@ -1,0 +1,467 @@
+{
+  "info": {
+    "name": "JSONPlaceholder — Advanced API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "FIRST GET",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              " pm.test(\"Status code is 200\", function () {",
+              "        pm.response.to.have.status(200);",
+              "    });",
+              "let responseJson = pm.response.json();",
+              "",
+              "pm.test(\"Response body is an array\", function () {",
+              "    pm.expect(responseJson).to.be.a('array');",
+              "});",
+              "",
+              "pm.test(\"Response contains exactly 10 posts\", function () {",
+              "    pm.expect(responseJson).to.have.lengthOf(10);});",
+              "",
+              "pm.test(\"All posts belong to the requested user\", function () {",
+              "    pm.expect(",
+              "        responseJson.every(x => x.userId === Number(pm.environment.get(\"user_id\")))",
+              "    ).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"All posts have a positive numeric ID\", function () {",
+              "    pm.expect(",
+              "       responseJson.every(x => typeof x.id === \"number\" && x.id > 0)).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"All titles are non-empty strings\", function () {",
+              "    pm.expect(",
+              "        responseJson.every(x => typeof x.title === \"string\" && x.title.trim() !== \"\")).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"All bodies are non-empty strings\", function () {",
+              "    pm.expect(",
+              "        responseJson.every(x => typeof x.body === \"string\" && x.body.trim() !== \"\")).to.be.true;",
+              "});",
+              "pm.test(\"All post IDs are unique\", function () {",
+              "    const ids = responseJson.map(x => x.id);",
+              "    const uniqueIds = new Set(ids);",
+              "",
+              "   ",
+              "    pm.expect(uniqueIds.size).to.eql(ids.length);",
+              "});",
+              "",
+              "pm.environment.set(\"post_id\", responseJson[0].id)"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts?userId={{user_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "userId",
+              "value": "{{user_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Posts by Non-existent User ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "let responseJson = pm.response.json();",
+              "",
+              "pm.test(\"Response body is an array\", function () {",
+              "    pm.expect(responseJson).to.be.a('array');",
+              "    });",
+              "",
+              "pm.test(\"Response array is empty\", function () {",
+              "    pm.expect(responseJson).to.have.lengthOf(0);});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts?userId=99999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "userId",
+              "value": "99999"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Post by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);});",
+              " let responseJson = pm.response.json();",
+              " pm.test(\"Response body is an object\", function () {",
+              "pm.expect(responseJson).to.be.a(\"object\");",
+              " });",
+              "",
+              "  pm.test(\"Post ID matches the requested ID\", function () {",
+              "      pm.expect(responseJson.id).to.equal(pm.environment.get(\"post_id\"));});",
+              "",
+              " pm.test(\"User ID matches the requested user\", function () {",
+              "    pm.expect(responseJson.userId)",
+              "        .to.equal(Number(pm.environment.get(\"user_id\")));",
+              "});",
+              "",
+              "pm.test(\"Title and body are non-empty strings\", function () {",
+              "    pm.expect(",
+              "        typeof responseJson.title === \"string\" &&",
+              "        responseJson.title.trim() !== \"\" &&",
+              "        typeof responseJson.body === \"string\" &&",
+              "        responseJson.body.trim() !== \"\"",
+              "    ).to.be.true;",
+              "});",
+              "",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts",
+            "{{post_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Comments by Post ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              " let responseJson = pm.response.json();",
+              "",
+              "pm.test(\"Response body is an array\", function () {",
+              "    pm.expect(responseJson).to.be.a(\"array\")});",
+              "",
+              "pm.test(\"Response contains exactly 5 comments\", function () {",
+              "    pm.expect(responseJson).to.have.lengthOf(5);});",
+              "",
+              " pm.test(\"Post ID matches the requested ID\", function () {",
+              "      pm.expect(responseJson.every(x => x.postId === (Number(pm.environment.get(\"post_id\"))))).to.be.true});",
+              "",
+              "pm.test(\"All comment IDs are unique\", function () {",
+              "    const ids = responseJson.map(x => x.id);",
+              "    const uniqueIds = new Set(ids);   ",
+              "    pm.expect(uniqueIds.size).to.eql(ids.length);",
+              "});",
+              "",
+              "pm.test(\"All emails contain @\", function () {",
+              "    pm.expect(",
+              "        responseJson.every(x => ",
+              "            typeof x.email === \"string\" && x.email.includes(\"@\")",
+              "        )",
+              "    ).to.be.true;",
+              "});",
+              "",
+              "pm.environment.set(\"expected_comments\", JSON.stringify(responseJson));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}/comments",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts",
+            "{{post_id}}",
+            "comments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Comments by Query Parameter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              " let responseJson = pm.response.json();",
+              "",
+              "pm.test(\"Response body is an array\", function () {",
+              "    pm.expect(responseJson).to.be.a(\"array\")});",
+              "",
+              "const expectedComments = JSON.parse(pm.environment.get(\"expected_comments\"));",
+              "pm.test(\"Comment count matches the previous response\", function () {",
+              "    pm.expect(responseJson.length).to.equal(expectedComments.length);});",
+              "",
+              "    pm.test(\"Comment data matches the previous response\", function () {",
+              "    pm.expect(responseJson).to.deep.equal(expectedComments);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/comments?postId={{post_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "comments"
+          ],
+          "query": [
+            {
+              "key": "postId",
+              "value": "{{post_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post Schema Validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const schema = {",
+              "    type: \"object\",",
+              "    required: [\"id\", \"userId\", \"title\", \"body\"],",
+              "    properties: {",
+              "        id: { type: \"integer\" },",
+              "        userId: { type: \"integer\" },",
+              "        title: { type: \"string\" },",
+              "        body: { type: \"string\" }",
+              "    }",
+              "};",
+              "pm.test(\"Response matches JSON schema\", function () {",
+              "    pm.response.to.have.jsonSchema(schema);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts",
+            "{{post_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Post with Dynamic Data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              " let responseJson = pm.response.json();",
+              "pm.test(\"Response body is an object\", function () { ",
+              "    pm.expect(responseJson).to.be.a(\"object\")});",
+              "",
+              "pm.test(\"Post ID is a positive number\", function () {",
+              "    pm.expect(responseJson.id).to.be.a(\"number\");",
+              "    pm.expect(responseJson.id).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"Title matches the generated title\", function () {",
+              "    pm.expect(responseJson.title)",
+              "        .to.equal(pm.environment.get(\"post_title\"));",
+              "});",
+              "const requestJsonON = JSON.parse(",
+              "    pm.variables.replaceIn(pm.request.body.raw)",
+              ");",
+              "",
+              "pm.test(\"body,title and user ID match the request\", function () {",
+              "pm.expect(responseJson).to.deep.include(requestJsonON);",
+              "});",
+              "",
+              "const name = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
+              "",
+              "pm.environment.set(\"random_name\", name);",
+              "",
+              "console.log(name);",
+              "",
+              "const uuid = pm.variables.replaceIn(\"{{$randomUUID}}\");",
+              "",
+              "pm.environment.set(\"random_uuid\", uuid);",
+              "",
+              "console.log(uuid);",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const title = `QA Test ${new Date().toISOString()}`;",
+              "",
+              "pm.environment.set(\"post_title\", title);",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"{{post_title}}\",\n    \"body\": \"API automation test\",\n    \"userId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/posts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Post — Data Driven",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              " let responseJson = pm.response.json();",
+              "",
+              " pm.test(\"Post ID is a positive number\", function () {",
+              "    pm.expect(responseJson.id).to.be.a(\"number\");",
+              "    pm.expect(responseJson.id).to.be.above(0);",
+              "});",
+              "",
+              "const requestJson = JSON.parse(",
+              "    pm.variables.replaceIn(pm.request.body.raw)",
+              ");",
+              "",
+              "pm.test(\"Response data matches the request\", function () {",
+              "pm.expect(responseJson).to.deep.include(requestJson);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"{{test_title}}\",\n    \"body\": \"{{test_body}}\",\n    \"userId\": {{test_user_id}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/posts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
