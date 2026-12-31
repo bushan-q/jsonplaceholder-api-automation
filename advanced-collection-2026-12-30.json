@@ -324,6 +324,74 @@
       "response": []
     },
     {
+      "name": "Validate Posts Using Function",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "let responseJson = pm.response.json();",
+              "",
+              "pm.test(\"Response body is an array\", function () {",
+              "    pm.expect(responseJson).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"All posts belong to the requested user\", function () {",
+              "    pm.expect(",
+              "        responseJson.every(x =>",
+              "            x.userId === Number(pm.environment.get(\"user_id\"))",
+              "        )",
+              "    ).to.be.true;",
+              "});",
+              "",
+              "function validatePost(response) {",
+              "    return typeof response.id === \"number\" &&",
+              "           response.id > 0 &&",
+              "           typeof response.userId === \"number\" &&",
+              "           response.userId > 0 &&",
+              "           typeof response.title === \"string\" &&",
+              "           response.title.trim() !== \"\" &&",
+              "           typeof response.body === \"string\" &&",
+              "           response.body.trim() !== \"\";",
+              "}",
+              "",
+              "pm.test(\"All posts contain valid data\", function () {",
+              "    pm.expect(responseJson.every(x => validatePost(x))).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"Response array is not empty\", function () {",
+              "    pm.expect(responseJson.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts?userId={{user_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "userId",
+              "value": "{{user_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Create Post with Dynamic Data",
       "event": [
         {
